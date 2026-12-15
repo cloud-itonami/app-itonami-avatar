@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-avatar
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gftdavataractor.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-avatar")
+  (:iri-base "https://itonami.cloud/ns/gftd-avatar-actor#")
+
+  (class :gftd-avatar-actor/SohPersona
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-avatar-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-avatar-actor/entityId)
+    (:required [:gftd-avatar-actor/entityId :gftd-avatar-actor/personaName :gftd-avatar-actor/personaRole :gftd-avatar-actor/personaMotto :gftd-avatar-actor/isActive])
+    (:invariant "No VRM asset may be modified outside a sealed intelligence context; all mutations must pass through the governor.")
+    (:meaning "Containment boundary that isolates AI-generated outputs from direct mutation of the ontology"))
+
+  (class :gftd-avatar-actor/VrmAsset
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-avatar-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-avatar-actor/entityId)
+    (:required [:gftd-avatar-actor/entityId :gftd-avatar-actor/sourceActor :gftd-avatar-actor/assetModality :gftd-avatar-actor/compositeScore :gftd-avatar-actor/isComposited])
+    (:invariant "The governor operates independently of the generation loop and cannot be overridden by upstream actors.")
+    (:meaning "Autonomous governance layer that evaluates and approves or rejects pipeline decisions"))
+
+  (class :gftd-avatar-actor/CosciTournament
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-avatar-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-avatar-actor/entityId)
+    (:required [:gftd-avatar-actor/entityId :gftd-avatar-actor/roundNumber :gftd-avatar-actor/candidateCount :gftd-avatar-actor/winnerEntityId :gftd-avatar-actor/isComplete :gftd-avatar-actor/startedAt])
+    (:invariant "Ledger entries are strictly append-only; once written, entries are never modified or deleted.")
+    (:meaning "Immutable audit trail recording all state transitions in the compositing pipeline"))
+
+  (class :gftd-avatar-actor/AssetGovernorRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-avatar-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-avatar-actor/entityId)
+    (:required [:gftd-avatar-actor/entityId :gftd-avatar-actor/governorVerdict :gftd-avatar-actor/violationCount :gftd-avatar-actor/budgetRemaining :gftd-avatar-actor/isSealed :gftd-avatar-actor/evaluatedAt])
+    (:invariant "Murakumo jobs must be managed via the outer loop, never via StateGraph interrupts.")
+    (:meaning "Lease/tick/budget management pattern for long-running asynchronous generation jobs"))
+
+  (class :gftd-avatar-actor/LedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-avatar-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-avatar-actor/entityId)
+    (:required [:gftd-avatar-actor/entityId :gftd-avatar-actor/entrySequence :gftd-avatar-actor/eventType :gftd-avatar-actor/payloadHash :gftd-avatar-actor/isImmutable :gftd-avatar-actor/recordedAt])
+    (:invariant "The avatar actor composites existing VRM assets only; it does not conjure new assets from text prompts.")
+    (:meaning "Distinction between compositing (arranging existing assets) and conjuring (generating from scratch)"))
+
+  (class :gftd-avatar-actor/MurakumoJob
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-avatar-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-avatar-actor/entityId)
+    (:required [:gftd-avatar-actor/entityId :gftd-avatar-actor/jobStatus :gftd-avatar-actor/leaseExpiry :gftd-avatar-actor/tickCount :gftd-avatar-actor/budgetConsumed :gftd-avatar-actor/submittedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An asynchronous, minutes-scale generation job managed by the durable outer loop (lease/tick/budget pattern) rather than a StateGraph."))
+
+  (relation :gftd-avatar-actor/personaGovernsAsset
+    (:from :gftd-avatar-actor/SohPersona)
+    (:to :gftd-avatar-actor/VrmAsset)
+    (:foreign-key :gftd-avatar-actor/entityId))
+
+  (relation :gftd-avatar-actor/tournamentEvaluatesAsset
+    (:from :gftd-avatar-actor/CosciTournament)
+    (:to :gftd-avatar-actor/VrmAsset)
+    (:foreign-key :gftd-avatar-actor/entityId))
+
+  (relation :gftd-avatar-actor/governorOverseesTournament
+    (:from :gftd-avatar-actor/AssetGovernorRecord)
+    (:to :gftd-avatar-actor/CosciTournament)
+    (:foreign-key :gftd-avatar-actor/entityId))
+
+  (relation :gftd-avatar-actor/ledgerRecordsGovernance
+    (:from :gftd-avatar-actor/LedgerEntry)
+    (:to :gftd-avatar-actor/AssetGovernorRecord)
+    (:foreign-key :gftd-avatar-actor/entityId))
+
+  (relation :gftd-avatar-actor/murakumoProducesAsset
+    (:from :gftd-avatar-actor/MurakumoJob)
+    (:to :gftd-avatar-actor/VrmAsset)
+    (:foreign-key :gftd-avatar-actor/entityId))
+
+  (action :gftd-avatar-actor/register-soh-persona
+    (:target :gftd-avatar-actor/SohPersona)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new Sō persona definition into the ontology, establishing the costumer identity for the avatar compositing pipeline."))
+
+  (action :gftd-avatar-actor/ingest-vrm-asset
+    (:target :gftd-avatar-actor/VrmAsset)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Imports a VRM asset from a sibling actor (illustration, sculpt, rig, motion, audio, or voice) into the compositing pipeline."))
+
+  (action :gftd-avatar-actor/launch-cosci-tournament
+    (:target :gftd-avatar-actor/CosciTournament)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new tournament round to evaluate and rank VRM asset candidates for optimal outfit compositing."))
+
+  (action :gftd-avatar-actor/seal-governor-verdict
+    (:target :gftd-avatar-actor/AssetGovernorRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes and seals a governance decision, making it immutable within the containment pattern."))
+
+  (action :gftd-avatar-actor/append-ledger-entry
+    (:target :gftd-avatar-actor/LedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the append-only ledger, recording a pipeline state transition."))
+
+  (action :gftd-avatar-actor/submit-murakumo-job
+    (:target :gftd-avatar-actor/MurakumoJob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits an asynchronous, minutes-scale generation job to the durable outer loop for lease/tick/budget management."))
+
+)
