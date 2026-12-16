@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerSohPersona {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activeFlag: {
+      displayName: 'ActiveFlag';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,16 +53,10 @@ export namespace registerSohPersona {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    personaMotto: {
-      displayName: 'PersonaMotto';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     personaName: {
@@ -61,6 +67,24 @@ export namespace registerSohPersona {
     };
     personaRole: {
       displayName: 'PersonaRole';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    stylisticConstraint: {
+      displayName: 'StylisticConstraint';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +104,13 @@ export namespace registerSohPersona {
   };
 
   /**
-   * Registers a new Sō persona definition into the ontology, establishing the costumer identity for the avatar compositing pipeline.
+   * Registers a new persona record from persona.edn into the ontology, establishing the containment boundary for all downstream compositing actions.
    */
   export interface Params {
+    readonly activeFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +121,17 @@ export namespace registerSohPersona {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly personaMotto: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly personaName: ActionParam.PrimitiveType<'string'>;
 
     readonly personaRole: ActionParam.PrimitiveType<'string'>;
+
+    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly stylisticConstraint: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace registerSohPersona {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new Sō persona definition into the ontology, establishing the costumer identity for the avatar compositing pipeline.
+     * Registers a new persona record from persona.edn into the ontology, establishing the containment boundary for all downstream compositing actions.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerSohPersona.Params,
@@ -124,28 +156,32 @@ export namespace registerSohPersona {
 }
 
 /**
- * Registers a new Sō persona definition into the ontology, establishing the costumer identity for the avatar compositing pipeline.
+ * Registers a new persona record from persona.edn into the ontology, establishing the containment boundary for all downstream compositing actions.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} [activeFlag]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} personaMotto
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} personaName
  * @param {ActionParam.PrimitiveType<"string">} personaRole
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} stylisticConstraint
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerSohPersona extends ActionDefinition<registerSohPersona.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerSohPersona';
-    description: 'Registers a new Sō persona definition into the ontology, establishing the costumer identity for the avatar compositing pipeline.';
+    description: 'Registers a new persona record from persona.edn into the ontology, establishing the containment boundary for all downstream compositing actions.';
     displayName: 'Register Sō Persona';
     modifiedEntities: {
       SohPersona: {

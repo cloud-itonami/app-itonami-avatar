@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace sealGovernorVerdict {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    budgetRemaining: {
-      displayName: 'BudgetRemaining';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    containmentScore: {
+      displayName: 'ContainmentScore';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -35,12 +41,6 @@ export namespace sealGovernorVerdict {
       nullable: false;
       type: 'string';
     };
-    evaluatedAt: {
-      displayName: 'EvaluatedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,17 +53,29 @@ export namespace sealGovernorVerdict {
       nullable: false;
       type: 'string';
     };
-    governorVerdict: {
-      displayName: 'GovernorVerdict';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    isSealed: {
-      displayName: 'IsSealed';
+    overrideFlag: {
+      displayName: 'OverrideFlag';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sealTimestamp: {
+      displayName: 'SealTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,6 +89,12 @@ export namespace sealGovernorVerdict {
       nullable: false;
       type: 'string';
     };
+    verdictCode: {
+      displayName: 'VerdictCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     violationCount: {
       displayName: 'ViolationCount';
       multiplicity: false;
@@ -86,10 +104,12 @@ export namespace sealGovernorVerdict {
   };
 
   /**
-   * Finalizes and seals a governance decision, making it immutable within the containment pattern.
+   * Seals an independent governor verdict, making the containment adjudication immutable and appending to the ledger.
    */
   export interface Params {
-    readonly budgetRemaining: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly containmentScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,19 +117,23 @@ export namespace sealGovernorVerdict {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly evaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorVerdict: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isSealed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly overrideFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sealTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verdictCode: ActionParam.PrimitiveType<'string'>;
 
     readonly violationCount: ActionParam.PrimitiveType<'integer'>;
   }
@@ -117,7 +141,7 @@ export namespace sealGovernorVerdict {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Finalizes and seals a governance decision, making it immutable within the containment pattern.
+     * Seals an independent governor verdict, making the containment adjudication immutable and appending to the ledger.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: sealGovernorVerdict.Params,
@@ -132,29 +156,32 @@ export namespace sealGovernorVerdict {
 }
 
 /**
- * Finalizes and seals a governance decision, making it immutable within the containment pattern.
+ * Seals an independent governor verdict, making the containment adjudication immutable and appending to the ledger.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} budgetRemaining
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} containmentScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"timestamp">} [evaluatedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} governorVerdict
- * @param {ActionParam.PrimitiveType<"boolean">} [isSealed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} [overrideFlag]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [sealTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} verdictCode
  * @param {ActionParam.PrimitiveType<"integer">} violationCount
  */
 export interface sealGovernorVerdict extends ActionDefinition<sealGovernorVerdict.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'sealGovernorVerdict';
-    description: 'Finalizes and seals a governance decision, making it immutable within the containment pattern.';
+    description: 'Seals an independent governor verdict, making the containment adjudication immutable and appending to the ledger.';
     displayName: 'Seal Governor Verdict';
     modifiedEntities: {
       AssetGovernorRecord: {

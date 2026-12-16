@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { VrmAsset } from './VrmAsset.js';
-import type { AssetGovernorRecord } from './AssetGovernorRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +18,23 @@ import type {
 export namespace CosciTournament {
   export type PropertyKeys =
     | 'candidateCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isComplete'
-    | 'roundNumber'
-    | 'startedAt'
+    | 'launchTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'scoringThreshold'
+    | 'sealedFlag'
+    | 'tournamentRound'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'winnerEntityId';
+    | 'validationDigest';
 
   export interface Links {
-    readonly evaluatedAssets: VrmAsset.ObjectSet;
-    readonly overseeingGovernor: $SingleLinkAccessor<AssetGovernorRecord>;
+    readonly candidateAssets: VrmAsset.ObjectSet;
   }
 
   export interface Props {
@@ -43,6 +44,12 @@ export namespace CosciTournament {
      *   display name: 'CandidateCount'
      */
     readonly candidateCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,21 +83,39 @@ export namespace CosciTournament {
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'LaunchTimestamp'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
+    readonly launchTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoundNumber'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly roundNumber: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScoringThreshold'
+     */
+    readonly scoringThreshold: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealedFlag'
+     */
+    readonly sealedFlag: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TournamentRound'
+     */
+    readonly tournamentRound: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -103,12 +128,6 @@ export namespace CosciTournament {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WinnerEntityId'
-     */
-    readonly winnerEntityId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,8 +158,8 @@ export interface CosciTournament extends $ObjectTypeDefinition {
     strictProps: CosciTournament.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CosciTournament';
-    description: 'A tournament round in which multiple VRM asset candidates are evaluated by the judge module to select the best composite outfit.';
-    displayName: 'Co-Scientist Tournament';
+    description: 'A tournament round where multiple sealed intelligence candidates compete to produce the optimal compositing decision. Tournaments are launched per persona and produce ranked candid';
+    displayName: 'Co-scientist Tournament';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +167,13 @@ export interface CosciTournament extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatedAssets: $ObjectMetadata.Link<VrmAsset, true>;
-      overseeingGovernor: $ObjectMetadata.Link<AssetGovernorRecord, false>;
+      candidateAssets: $ObjectMetadata.Link<VrmAsset, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,6 +185,12 @@ export interface CosciTournament extends $ObjectTypeDefinition {
        *   display name: 'CandidateCount'
        */
       candidateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +224,39 @@ export interface CosciTournament extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'LaunchTimestamp'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      launchTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoundNumber'
+       *   display name: 'OntologyVerificationState'
        */
-      roundNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScoringThreshold'
+       */
+      scoringThreshold: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealedFlag'
+       */
+      sealedFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TournamentRound'
+       */
+      tournamentRound: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,12 +269,6 @@ export interface CosciTournament extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WinnerEntityId'
-       */
-      winnerEntityId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CosciTournament';
     status: 'ACTIVE';

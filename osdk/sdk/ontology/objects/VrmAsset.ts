@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SohPersona } from './SohPersona.js';
 import type { CosciTournament } from './CosciTournament.js';
+import type { AssetGovernorRecord } from './AssetGovernorRecord.js';
 import type { MurakumoJob } from './MurakumoJob.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,37 +20,47 @@ import type {
 
 export namespace VrmAsset {
   export type PropertyKeys =
-    | 'assetModality'
-    | 'compositeScore'
+    | 'assetVersion'
+    | 'blendShapeCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isComposited'
-    | 'sourceActor'
+    | 'ingestionTimestamp'
+    | 'meshTriangleCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatingTournament: $SingleLinkAccessor<CosciTournament>;
-    readonly governingPersona: $SingleLinkAccessor<SohPersona>;
-    readonly producingJob: $SingleLinkAccessor<MurakumoJob>;
+    readonly generationJob: $SingleLinkAccessor<MurakumoJob>;
+    readonly governorRecord: $SingleLinkAccessor<AssetGovernorRecord>;
+    readonly personaRecord: $SingleLinkAccessor<SohPersona>;
+    readonly tournamentRecord: $SingleLinkAccessor<CosciTournament>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetModality'
+     *   display name: 'AssetVersion'
      */
-    readonly assetModality: $PropType['string'] | undefined;
+    readonly assetVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompositeScore'
+     *   display name: 'BlendShapeCount'
      */
-    readonly compositeScore: $PropType['double'] | undefined;
+    readonly blendShapeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,15 +94,27 @@ export namespace VrmAsset {
     /**
      *   property status: active
      *
-     *   display name: 'IsComposited'
+     *   display name: 'IngestionTimestamp'
      */
-    readonly isComposited: $PropType['boolean'] | undefined;
+    readonly ingestionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceActor'
+     *   display name: 'MeshTriangleCount'
      */
-    readonly sourceActor: $PropType['string'] | undefined;
+    readonly meshTriangleCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +157,7 @@ export interface VrmAsset extends $ObjectTypeDefinition {
     strictProps: VrmAsset.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VrmAsset';
-    description: 'A VRM-format 3D avatar asset produced or consumed by the compositing pipeline, originating from sibling actors such as gftd-illust-actor or gftd-sculpt-actor.';
+    description: 'A versioned VRM-format avatar asset produced by the compositing pipeline. Tracks source provenance, mesh integrity, and governor admission state.';
     displayName: 'VRM Asset';
     icon: {
       type: 'blueprint';
@@ -143,15 +166,16 @@ export interface VrmAsset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatingTournament: $ObjectMetadata.Link<CosciTournament, false>;
-      governingPersona: $ObjectMetadata.Link<SohPersona, false>;
-      producingJob: $ObjectMetadata.Link<MurakumoJob, false>;
+      generationJob: $ObjectMetadata.Link<MurakumoJob, false>;
+      governorRecord: $ObjectMetadata.Link<AssetGovernorRecord, false>;
+      personaRecord: $ObjectMetadata.Link<SohPersona, false>;
+      tournamentRecord: $ObjectMetadata.Link<CosciTournament, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -160,15 +184,21 @@ export interface VrmAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssetModality'
+       *   display name: 'AssetVersion'
        */
-      assetModality: $PropertyDef<'string', 'nullable', 'single'>;
+      assetVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompositeScore'
+       *   display name: 'BlendShapeCount'
        */
-      compositeScore: $PropertyDef<'double', 'nullable', 'single'>;
+      blendShapeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,15 +232,27 @@ export interface VrmAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComposited'
+       *   display name: 'IngestionTimestamp'
        */
-      isComposited: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ingestionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceActor'
+       *   display name: 'MeshTriangleCount'
        */
-      sourceActor: $PropertyDef<'string', 'nullable', 'single'>;
+      meshTriangleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

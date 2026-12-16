@@ -17,6 +17,12 @@ export namespace launchCosciTournament {
       nullable: false;
       type: 'integer';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,23 +53,41 @@ export namespace launchCosciTournament {
       nullable: false;
       type: 'string';
     };
-    isComplete: {
-      displayName: 'IsComplete';
+    launchTimestamp: {
+      displayName: 'LaunchTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    scoringThreshold: {
+      displayName: 'ScoringThreshold';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    sealedFlag: {
+      displayName: 'SealedFlag';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    roundNumber: {
-      displayName: 'RoundNumber';
+    tournamentRound: {
+      displayName: 'TournamentRound';
       multiplicity: false;
       nullable: false;
       type: 'integer';
-    };
-    startedAt: {
-      displayName: 'StartedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,19 +101,15 @@ export namespace launchCosciTournament {
       nullable: false;
       type: 'string';
     };
-    winnerEntityId: {
-      displayName: 'WinnerEntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Initiates a new tournament round to evaluate and rank VRM asset candidates for optimal outfit compositing.
+   * Launches a new tournament round with sealed intelligence candidates competing for optimal compositing decisions.
    */
   export interface Params {
     readonly candidateCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,23 +121,27 @@ export namespace launchCosciTournament {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isComplete?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly launchTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly roundNumber: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly scoringThreshold: ActionParam.PrimitiveType<'double'>;
+
+    readonly sealedFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly tournamentRound: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly winnerEntityId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new tournament round to evaluate and rank VRM asset candidates for optimal outfit compositing.
+     * Launches a new tournament round with sealed intelligence candidates competing for optimal compositing decisions.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: launchCosciTournament.Params,
@@ -132,30 +156,33 @@ export namespace launchCosciTournament {
 }
 
 /**
- * Initiates a new tournament round to evaluate and rank VRM asset candidates for optimal outfit compositing.
+ * Launches a new tournament round with sealed intelligence candidates competing for optimal compositing decisions.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} candidateCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isComplete]
- * @param {ActionParam.PrimitiveType<"integer">} roundNumber
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [launchTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} scoringThreshold
+ * @param {ActionParam.PrimitiveType<"boolean">} [sealedFlag]
+ * @param {ActionParam.PrimitiveType<"integer">} tournamentRound
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} winnerEntityId
  */
 export interface launchCosciTournament extends ActionDefinition<launchCosciTournament.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'launchCosciTournament';
-    description: 'Initiates a new tournament round to evaluate and rank VRM asset candidates for optimal outfit compositing.';
-    displayName: 'Launch Co-Scientist Tournament';
+    description: 'Launches a new tournament round with sealed intelligence candidates competing for optimal compositing decisions.';
+    displayName: 'Launch Co-scientist Tournament';
     modifiedEntities: {
       CosciTournament: {
         created: true;

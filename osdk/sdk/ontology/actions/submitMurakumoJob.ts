@@ -14,8 +14,14 @@ export namespace submitMurakumoJob {
     budgetConsumed: {
       displayName: 'BudgetConsumed';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,17 +65,29 @@ export namespace submitMurakumoJob {
       nullable: false;
       type: 'timestamp';
     };
-    submittedAt: {
-      displayName: 'SubmittedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    retryCount: {
+      displayName: 'RetryCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    submissionTimestamp: {
+      displayName: 'SubmissionTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    tickCount: {
-      displayName: 'TickCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,12 @@ export namespace submitMurakumoJob {
   };
 
   /**
-   * Submits an asynchronous, minutes-scale generation job to the durable outer loop for lease/tick/budget management.
+   * Submits a long-running generation job to the durable outer loop for lease/tick/budget-managed execution.
    */
   export interface Params {
-    readonly budgetConsumed?: ActionParam.PrimitiveType<'double'> | null;
+    readonly budgetConsumed: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +125,13 @@ export namespace submitMurakumoJob {
 
     readonly leaseExpiry: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly tickCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly submissionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace submitMurakumoJob {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submits an asynchronous, minutes-scale generation job to the durable outer loop for lease/tick/budget management.
+     * Submits a long-running generation job to the durable outer loop for lease/tick/budget-managed execution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitMurakumoJob.Params,
@@ -132,13 +156,14 @@ export namespace submitMurakumoJob {
 }
 
 /**
- * Submits an asynchronous, minutes-scale generation job to the durable outer loop for lease/tick/budget management.
+ * Submits a long-running generation job to the durable outer loop for lease/tick/budget-managed execution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [budgetConsumed]
+ * @param {ActionParam.PrimitiveType<"double">} budgetConsumed
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -146,15 +171,17 @@ export namespace submitMurakumoJob {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} jobStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} leaseExpiry
- * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
- * @param {ActionParam.PrimitiveType<"integer">} tickCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submissionTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitMurakumoJob extends ActionDefinition<submitMurakumoJob.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitMurakumoJob';
-    description: 'Submits an asynchronous, minutes-scale generation job to the durable outer loop for lease/tick/budget management.';
+    description: 'Submits a long-running generation job to the durable outer loop for lease/tick/budget-managed execution.';
     displayName: 'Submit Murakumo Job';
     modifiedEntities: {
       MurakumoJob: {

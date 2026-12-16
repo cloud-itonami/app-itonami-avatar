@@ -14,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AssetGovernorRecord,
   CosciTournament,
+  RepositoryAnchor,
   LedgerEntry,
   MurakumoJob,
+  SekaiShushuDomain,
   SohPersona,
   VrmAsset,
 } from './ontology/objects.js';
