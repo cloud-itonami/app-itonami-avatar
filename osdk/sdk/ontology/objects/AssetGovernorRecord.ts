@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CosciTournament } from './CosciTournament.js';
+import type { VrmAsset } from './VrmAsset.js';
 import type { LedgerEntry } from './LedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,31 +18,40 @@ import type {
 
 export namespace AssetGovernorRecord {
   export type PropertyKeys =
-    | 'budgetRemaining'
+    | 'canonicalTargetId'
+    | 'containmentScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'evaluatedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorVerdict'
-    | 'isSealed'
+    | 'ontologyVerificationState'
+    | 'overrideFlag'
+    | 'repositoryAnchorId'
+    | 'sealTimestamp'
     | 'updatedAt'
     | 'validationDigest'
+    | 'verdictCode'
     | 'violationCount';
 
   export interface Links {
-    readonly overseenTournaments: CosciTournament.ObjectSet;
-    readonly recordingLedger: $SingleLinkAccessor<LedgerEntry>;
+    readonly governedAssets: VrmAsset.ObjectSet;
+    readonly governorRecord: $SingleLinkAccessor<LedgerEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BudgetRemaining'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly budgetRemaining: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContainmentScore'
+     */
+    readonly containmentScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -64,12 +73,6 @@ export namespace AssetGovernorRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluatedAt'
-     */
-    readonly evaluatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -82,15 +85,27 @@ export namespace AssetGovernorRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorVerdict'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly governorVerdict: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSealed'
+     *   display name: 'OverrideFlag'
      */
-    readonly isSealed: $PropType['boolean'] | undefined;
+    readonly overrideFlag: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealTimestamp'
+     */
+    readonly sealTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -103,6 +118,12 @@ export namespace AssetGovernorRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerdictCode'
+     */
+    readonly verdictCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
     strictProps: AssetGovernorRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AssetGovernorRecord';
-    description: 'A governance record produced by the governor module, enforcing containment rules on asset generation and compositing decisions.';
+    description: 'An independent governor verdict record that adjudicates whether a VRM asset passes containment checks. Governors operate outside the sealed intelligence boundary.';
     displayName: 'Asset Governor Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      overseenTournaments: $ObjectMetadata.Link<CosciTournament, true>;
-      recordingLedger: $ObjectMetadata.Link<LedgerEntry, false>;
+      governedAssets: $ObjectMetadata.Link<VrmAsset, true>;
+      governorRecord: $ObjectMetadata.Link<LedgerEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +185,15 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BudgetRemaining'
+       *   display name: 'CanonicalTargetId'
        */
-      budgetRemaining: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContainmentScore'
+       */
+      containmentScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,12 +215,6 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluatedAt'
-       */
-      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -206,15 +227,27 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorVerdict'
+       *   display name: 'OntologyVerificationState'
        */
-      governorVerdict: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSealed'
+       *   display name: 'OverrideFlag'
        */
-      isSealed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      overrideFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealTimestamp'
+       */
+      sealTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,6 +260,12 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerdictCode'
+       */
+      verdictCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

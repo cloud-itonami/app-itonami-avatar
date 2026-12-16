@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestVrmAsset {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assetModality: {
-      displayName: 'AssetModality';
+    assetVersion: {
+      displayName: 'AssetVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    compositeScore: {
-      displayName: 'CompositeScore';
+    blendShapeCount: {
+      displayName: 'BlendShapeCount';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,16 +59,28 @@ export namespace ingestVrmAsset {
       nullable: false;
       type: 'string';
     };
-    isComposited: {
-      displayName: 'IsComposited';
+    ingestionTimestamp: {
+      displayName: 'IngestionTimestamp';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
     };
-    sourceActor: {
-      displayName: 'SourceActor';
+    meshTriangleCount: {
+      displayName: 'MeshTriangleCount';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,12 +98,14 @@ export namespace ingestVrmAsset {
   };
 
   /**
-   * Imports a VRM asset from a sibling actor (illustration, sculpt, rig, motion, audio, or voice) into the compositing pipeline.
+   * Ingests a VRM-format avatar asset into the pipeline, computing its validation digest and setting initial egress posture.
    */
   export interface Params {
-    readonly assetModality: ActionParam.PrimitiveType<'string'>;
+    readonly assetVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly compositeScore: ActionParam.PrimitiveType<'double'>;
+    readonly blendShapeCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +117,13 @@ export namespace ingestVrmAsset {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isComposited?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ingestionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sourceActor: ActionParam.PrimitiveType<'string'>;
+    readonly meshTriangleCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace ingestVrmAsset {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Imports a VRM asset from a sibling actor (illustration, sculpt, rig, motion, audio, or voice) into the compositing pipeline.
+     * Ingests a VRM-format avatar asset into the pipeline, computing its validation digest and setting initial egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestVrmAsset.Params,
@@ -124,28 +148,31 @@ export namespace ingestVrmAsset {
 }
 
 /**
- * Imports a VRM asset from a sibling actor (illustration, sculpt, rig, motion, audio, or voice) into the compositing pipeline.
+ * Ingests a VRM-format avatar asset into the pipeline, computing its validation digest and setting initial egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} assetModality
- * @param {ActionParam.PrimitiveType<"double">} compositeScore
+ * @param {ActionParam.PrimitiveType<"string">} assetVersion
+ * @param {ActionParam.PrimitiveType<"integer">} blendShapeCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isComposited]
- * @param {ActionParam.PrimitiveType<"string">} sourceActor
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestionTimestamp]
+ * @param {ActionParam.PrimitiveType<"integer">} meshTriangleCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestVrmAsset extends ActionDefinition<ingestVrmAsset.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestVrmAsset';
-    description: 'Imports a VRM asset from a sibling actor (illustration, sculpt, rig, motion, audio, or voice) into the compositing pipeline.';
+    description: 'Ingests a VRM-format avatar asset into the pipeline, computing its validation digest and setting initial egress posture.';
     displayName: 'Ingest VRM Asset';
     modifiedEntities: {
       VrmAsset: {

@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { VrmAsset } from './VrmAsset.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +19,41 @@ import type {
 
 export namespace SohPersona {
   export type PropertyKeys =
+    | 'activeFlag'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'personaMotto'
+    | 'ontologyVerificationState'
     | 'personaName'
     | 'personaRole'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'stylisticConstraint'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedAssets: VrmAsset.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly vrmAssets: VrmAsset.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActiveFlag'
+     */
+    readonly activeFlag: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +87,9 @@ export namespace SohPersona {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PersonaMotto'
-     */
-    readonly personaMotto: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,6 +102,24 @@ export namespace SohPersona {
      *   display name: 'PersonaRole'
      */
     readonly personaRole: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StylisticConstraint'
+     */
+    readonly stylisticConstraint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +162,7 @@ export interface SohPersona extends $ObjectTypeDefinition {
     strictProps: SohPersona.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SohPersona';
-    description: 'The persona definition for ソウ (Sō), the costumer avatar actor — a VRM compositing specialist who selects natural-looking outfits over flashy ones.';
+    description: 'Registered persona record for the avatar actor (ソウ, 衣装師 — costumer). Encapsulates the persona.edn contract, stylistic constraints, and containment boundaries that govern all downst';
     displayName: 'Sō Persona';
     icon: {
       type: 'blueprint';
@@ -139,18 +171,32 @@ export interface SohPersona extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedAssets: $ObjectMetadata.Link<VrmAsset, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      vrmAssets: $ObjectMetadata.Link<VrmAsset, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActiveFlag'
+       */
+      activeFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +230,9 @@ export interface SohPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PersonaMotto'
-       */
-      personaMotto: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,6 +245,24 @@ export interface SohPersona extends $ObjectTypeDefinition {
        *   display name: 'PersonaRole'
        */
       personaRole: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StylisticConstraint'
+       */
+      stylisticConstraint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

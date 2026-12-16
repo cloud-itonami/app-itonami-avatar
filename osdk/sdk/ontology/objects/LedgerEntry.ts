@@ -17,24 +17,51 @@ import type {
 
 export namespace LedgerEntry {
   export type PropertyKeys =
+    | 'actionDigest'
+    | 'actorIdentity'
+    | 'canonicalTargetId'
+    | 'commitTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'entrySequence'
-    | 'eventType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isImmutable'
-    | 'payloadHash'
-    | 'recordedAt'
+    | 'immutableFlag'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly recordedGovernances: AssetGovernorRecord.ObjectSet;
+    readonly ledgerEntries: AssetGovernorRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActionDigest'
+     */
+    readonly actionDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActorIdentity'
+     */
+    readonly actorIdentity: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CommitTimestamp'
+     */
+    readonly commitTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,12 +89,6 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EventType'
-     */
-    readonly eventType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +101,21 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsImmutable'
+     *   display name: 'ImmutableFlag'
      */
-    readonly isImmutable: $PropType['boolean'] | undefined;
+    readonly immutableFlag: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recordedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     strictProps: LedgerEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LedgerEntry';
-    description: 'An append-only ledger entry recording a state transition or decision in the avatar compositing pipeline.';
+    description: 'An append-only ledger entry recording a governed action within the containment pattern. Entries are immutable once written and provide the audit trail for sealed intelligence ⊣ gov';
     displayName: 'Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,42 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      recordedGovernances: $ObjectMetadata.Link<AssetGovernorRecord, true>;
+      ledgerEntries: $ObjectMetadata.Link<AssetGovernorRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActionDigest'
+       */
+      actionDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActorIdentity'
+       */
+      actorIdentity: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CommitTimestamp'
+       */
+      commitTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,12 +230,6 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EventType'
-       */
-      eventType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +242,21 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsImmutable'
+       *   display name: 'ImmutableFlag'
        */
-      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      immutableFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

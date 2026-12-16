@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-avatar under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objSohPersona = defineObject({
   apiName: "SohPersona",
   displayName: "Sō Persona",
   pluralDisplayName: "Sō Personas",
-  description: "The persona definition for ソウ (Sō), the costumer avatar actor — a VRM compositing specialist who selects natural-looking outfits over flashy ones.",
+  description: "Registered persona record for the avatar actor (ソウ, 衣装師 — costumer). Encapsulates the persona.edn contract, stylistic constraints, and containment boundaries that govern all downst",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,12 +136,16 @@ export const objSohPersona = defineObject({
     entityId: str(),
     personaName: str(),
     personaRole: str(),
-    personaMotto: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    stylisticConstraint: str(),
+    registrationTimestamp: ts(),
+    activeFlag: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,20 +155,23 @@ export const objVrmAsset = defineObject({
   apiName: "VrmAsset",
   displayName: "VRM Asset",
   pluralDisplayName: "VRM Assets",
-  description: "A VRM-format 3D avatar asset produced or consumed by the compositing pipeline, originating from sibling actors such as gftd-illust-actor or gftd-sculpt-actor.",
+  description: "A versioned VRM-format avatar asset produced by the compositing pipeline. Tracks source provenance, mesh integrity, and governor admission state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceActor: str(),
-    assetModality: str(),
-    compositeScore: dbl(),
-    isComposited: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    assetVersion: str(),
+    meshTriangleCount: int(),
+    blendShapeCount: int(),
+    ingestionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -128,23 +179,26 @@ export const objVrmAsset = defineObject({
 
 export const objCosciTournament = defineObject({
   apiName: "CosciTournament",
-  displayName: "Co-Scientist Tournament",
-  pluralDisplayName: "Co-Scientist Tournaments",
-  description: "A tournament round in which multiple VRM asset candidates are evaluated by the judge module to select the best composite outfit.",
+  displayName: "Co-scientist Tournament",
+  pluralDisplayName: "Co-scientist Tournaments",
+  description: "A tournament round where multiple sealed intelligence candidates compete to produce the optimal compositing decision. Tournaments are launched per persona and produce ranked candid",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    roundNumber: int(),
+    tournamentRound: int(),
     candidateCount: int(),
-    winnerEntityId: str(),
-    isComplete: bool(),
-    startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    scoringThreshold: dbl(),
+    launchTimestamp: ts(),
+    sealedFlag: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -154,45 +208,24 @@ export const objAssetGovernorRecord = defineObject({
   apiName: "AssetGovernorRecord",
   displayName: "Asset Governor Record",
   pluralDisplayName: "Asset Governor Records",
-  description: "A governance record produced by the governor module, enforcing containment rules on asset generation and compositing decisions.",
+  description: "An independent governor verdict record that adjudicates whether a VRM asset passes containment checks. Governors operate outside the sealed intelligence boundary.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    governorVerdict: str(),
+    verdictCode: str(),
+    containmentScore: dbl(),
     violationCount: int(),
-    budgetRemaining: dbl(),
-    isSealed: bool(),
-    evaluatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objLedgerEntry = defineObject({
-  apiName: "LedgerEntry",
-  displayName: "Ledger Entry",
-  pluralDisplayName: "Ledger Entrys",
-  description: "An append-only ledger entry recording a state transition or decision in the avatar compositing pipeline.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    entrySequence: int(),
-    eventType: str(),
-    payloadHash: str(),
-    isImmutable: bool(),
-    recordedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sealTimestamp: ts(),
+    overrideFlag: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,7 +235,7 @@ export const objMurakumoJob = defineObject({
   apiName: "MurakumoJob",
   displayName: "Murakumo Generation Job",
   pluralDisplayName: "Murakumo Generation Jobs",
-  description: "An asynchronous, minutes-scale generation job managed by the durable outer loop (lease/tick/budget pattern) rather than a StateGraph.",
+  description: "An asynchronous, minutes-scale generation job managed by the durable outer loop (lease/tick/budget pattern). Murakumo jobs handle long-running compositing work that cannot be inter",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -210,22 +243,98 @@ export const objMurakumoJob = defineObject({
     entityId: str(),
     jobStatus: str(),
     leaseExpiry: ts(),
-    tickCount: int(),
     budgetConsumed: dbl(),
-    submittedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    retryCount: int(),
+    submissionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkPersonaGovernsAsset = defineLink({
-  apiName: "personaGovernsAsset",
+export const objLedgerEntry = defineObject({
+  apiName: "LedgerEntry",
+  displayName: "Ledger Entry",
+  pluralDisplayName: "Ledger Entrys",
+  description: "An append-only ledger entry recording a governed action within the containment pattern. Entries are immutable once written and provide the audit trail for sealed intelligence ⊣ gov",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    entrySequence: int(),
+    actionDigest: str(),
+    actorIdentity: str(),
+    commitTimestamp: ts(),
+    immutableFlag: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkPersonaVrmAsset = defineLink({
+  apiName: "personaVrmAsset",
   one: {
     object: objSohPersona,
+    metadata: {
+      apiName: "vrmAssets",
+      displayName: "vrmAssets",
+      pluralDisplayName: "vrmAssets",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVrmAsset,
+    metadata: {
+      apiName: "personaRecord",
+      displayName: "personaRecord",
+      pluralDisplayName: "personaRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkTournamentVrmAsset = defineLink({
+  apiName: "tournamentVrmAsset",
+  one: {
+    object: objCosciTournament,
+    metadata: {
+      apiName: "candidateAssets",
+      displayName: "candidateAssets",
+      pluralDisplayName: "candidateAssets",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVrmAsset,
+    metadata: {
+      apiName: "tournamentRecord",
+      displayName: "tournamentRecord",
+      pluralDisplayName: "tournamentRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGovernorVrmAsset = defineLink({
+  apiName: "governorVrmAsset",
+  one: {
+    object: objAssetGovernorRecord,
     metadata: {
       apiName: "governedAssets",
       displayName: "governedAssets",
@@ -236,86 +345,17 @@ export const linkPersonaGovernsAsset = defineLink({
   toMany: {
     object: objVrmAsset,
     metadata: {
-      apiName: "governingPersona",
-      displayName: "governingPersona",
-      pluralDisplayName: "governingPersona",
+      apiName: "governorRecord",
+      displayName: "governorRecord",
+      pluralDisplayName: "governorRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkTournamentEvaluatesAsset = defineLink({
-  apiName: "tournamentEvaluatesAsset",
-  one: {
-    object: objCosciTournament,
-    metadata: {
-      apiName: "evaluatedAssets",
-      displayName: "evaluatedAssets",
-      pluralDisplayName: "evaluatedAssets",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objVrmAsset,
-    metadata: {
-      apiName: "evaluatingTournament",
-      displayName: "evaluatingTournament",
-      pluralDisplayName: "evaluatingTournament",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkGovernorOverseesTournament = defineLink({
-  apiName: "governorOverseesTournament",
-  one: {
-    object: objAssetGovernorRecord,
-    metadata: {
-      apiName: "overseenTournaments",
-      displayName: "overseenTournaments",
-      pluralDisplayName: "overseenTournaments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCosciTournament,
-    metadata: {
-      apiName: "overseeingGovernor",
-      displayName: "overseeingGovernor",
-      pluralDisplayName: "overseeingGovernor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkLedgerRecordsGovernance = defineLink({
-  apiName: "ledgerRecordsGovernance",
-  one: {
-    object: objLedgerEntry,
-    metadata: {
-      apiName: "recordedGovernances",
-      displayName: "recordedGovernances",
-      pluralDisplayName: "recordedGovernances",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAssetGovernorRecord,
-    metadata: {
-      apiName: "recordingLedger",
-      displayName: "recordingLedger",
-      pluralDisplayName: "recordingLedger",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkMurakumoProducesAsset = defineLink({
-  apiName: "murakumoProducesAsset",
+export const linkMurakumoVrmAsset = defineLink({
+  apiName: "murakumoVrmAsset",
   one: {
     object: objMurakumoJob,
     metadata: {
@@ -328,26 +368,95 @@ export const linkMurakumoProducesAsset = defineLink({
   toMany: {
     object: objVrmAsset,
     metadata: {
-      apiName: "producingJob",
-      displayName: "producingJob",
-      pluralDisplayName: "producingJob",
+      apiName: "generationJob",
+      displayName: "generationJob",
+      pluralDisplayName: "generationJob",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkLedgerEntryGovernor = defineLink({
+  apiName: "ledgerEntryGovernor",
+  one: {
+    object: objLedgerEntry,
+    metadata: {
+      apiName: "ledgerEntries",
+      displayName: "ledgerEntries",
+      pluralDisplayName: "ledgerEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAssetGovernorRecord,
+    metadata: {
+      apiName: "governorRecord",
+      displayName: "governorRecord",
+      pluralDisplayName: "governorRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiAvatarCompositingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiAvatarCompositingGovernedRecords",
+      displayName: "itonamiAvatarCompositingGovernedRecords",
+      pluralDisplayName: "itonamiAvatarCompositingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSohPersona,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiAvatarCompositingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiAvatarCompositingDomainItems",
+      displayName: "itonamiAvatarCompositingDomainItems",
+      pluralDisplayName: "itonamiAvatarCompositingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSohPersona,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterSohPersona = defineCreateObjectAction({
   objectType: objSohPersona,
   apiName: "register-soh-persona",
   displayName: "Register Sō Persona",
-  description: "Registers a new Sō persona definition into the ontology, establishing the costumer identity for the avatar compositing pipeline.",
+  description: "Registers a new persona record from persona.edn into the ontology, establishing the containment boundary for all downstream compositing actions.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     personaName: reqStr(),
     personaRole: reqStr(),
-    personaMotto: reqStr(),
+    stylisticConstraint: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,13 +469,13 @@ export const actionIngestVrmAsset = defineCreateObjectAction({
   objectType: objVrmAsset,
   apiName: "ingest-vrm-asset",
   displayName: "Ingest VRM Asset",
-  description: "Imports a VRM asset from a sibling actor (illustration, sculpt, rig, motion, audio, or voice) into the compositing pipeline.",
+  description: "Ingests a VRM-format avatar asset into the pipeline, computing its validation digest and setting initial egress posture.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceActor: reqStr(),
-    assetModality: reqStr(),
-    compositeScore: reqDbl(),
+    assetVersion: reqStr(),
+    meshTriangleCount: reqInt(),
+    blendShapeCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -378,14 +487,14 @@ export const actionIngestVrmAsset = defineCreateObjectAction({
 export const actionLaunchCosciTournament = defineCreateObjectAction({
   objectType: objCosciTournament,
   apiName: "launch-cosci-tournament",
-  displayName: "Launch Co-Scientist Tournament",
-  description: "Initiates a new tournament round to evaluate and rank VRM asset candidates for optimal outfit compositing.",
+  displayName: "Launch Co-scientist Tournament",
+  description: "Launches a new tournament round with sealed intelligence candidates competing for optimal compositing decisions.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    roundNumber: reqInt(),
+    tournamentRound: reqInt(),
     candidateCount: reqInt(),
-    winnerEntityId: reqStr(),
+    scoringThreshold: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,32 +507,13 @@ export const actionSealGovernorVerdict = defineCreateObjectAction({
   objectType: objAssetGovernorRecord,
   apiName: "seal-governor-verdict",
   displayName: "Seal Governor Verdict",
-  description: "Finalizes and seals a governance decision, making it immutable within the containment pattern.",
+  description: "Seals an independent governor verdict, making the containment adjudication immutable and appending to the ledger.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    governorVerdict: reqStr(),
+    verdictCode: reqStr(),
+    containmentScore: reqDbl(),
     violationCount: reqInt(),
-    budgetRemaining: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendLedgerEntry = defineCreateObjectAction({
-  objectType: objLedgerEntry,
-  apiName: "append-ledger-entry",
-  displayName: "Append Ledger Entry",
-  description: "Appends a new immutable entry to the append-only ledger, recording a pipeline state transition.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    entrySequence: reqInt(),
-    eventType: reqStr(),
-    payloadHash: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -436,13 +526,32 @@ export const actionSubmitMurakumoJob = defineCreateObjectAction({
   objectType: objMurakumoJob,
   apiName: "submit-murakumo-job",
   displayName: "Submit Murakumo Job",
-  description: "Submits an asynchronous, minutes-scale generation job to the durable outer loop for lease/tick/budget management.",
+  description: "Submits a long-running generation job to the durable outer loop for lease/tick/budget-managed execution.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     jobStatus: reqStr(),
     leaseExpiry: reqTs(),
-    tickCount: reqInt(),
+    budgetConsumed: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAppendLedgerEntry = defineCreateObjectAction({
+  objectType: objLedgerEntry,
+  apiName: "append-ledger-entry",
+  displayName: "Append Ledger Entry",
+  description: "Appends an immutable entry to the append-only ledger, recording a governed action within the containment pattern.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    entrySequence: reqInt(),
+    actionDigest: reqStr(),
+    actorIdentity: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

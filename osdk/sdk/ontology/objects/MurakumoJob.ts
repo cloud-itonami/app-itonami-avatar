@@ -18,6 +18,7 @@ import type {
 export namespace MurakumoJob {
   export type PropertyKeys =
     | 'budgetConsumed'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -25,8 +26,10 @@ export namespace MurakumoJob {
     | 'governanceStatus'
     | 'jobStatus'
     | 'leaseExpiry'
-    | 'submittedAt'
-    | 'tickCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'retryCount'
+    | 'submissionTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -41,6 +44,12 @@ export namespace MurakumoJob {
      *   display name: 'BudgetConsumed'
      */
     readonly budgetConsumed: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,27 @@ export namespace MurakumoJob {
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TickCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tickCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RetryCount'
+     */
+    readonly retryCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmissionTimestamp'
+     */
+    readonly submissionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
     strictProps: MurakumoJob.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MurakumoJob';
-    description: 'An asynchronous, minutes-scale generation job managed by the durable outer loop (lease/tick/budget pattern) rather than a StateGraph.';
+    description: 'An asynchronous, minutes-scale generation job managed by the durable outer loop (lease/tick/budget pattern). Murakumo jobs handle long-running compositing work that cannot be inter';
     displayName: 'Murakumo Generation Job';
     icon: {
       type: 'blueprint';
@@ -146,10 +167,10 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       producedAssets: $ObjectMetadata.Link<VrmAsset, true>;
@@ -164,6 +185,12 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
        *   display name: 'BudgetConsumed'
        */
       budgetConsumed: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,27 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TickCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      tickCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RetryCount'
+       */
+      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmissionTimestamp'
+       */
+      submissionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

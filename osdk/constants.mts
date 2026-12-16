@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-avatar" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-avatar-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.gftdavataractor" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamiavatarcompositing" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiAvatar" as const;
-export const ONTOLOGY_DISPLAY_NAME = "VRM Avatar Compositing Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the gftd-avatar-actor VRM compositing pipeline, modeling persona governance, asset generation, tournament judging, and append-only ledger tracking across the network-isekai multi-actor sy" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/gftd-avatar-actor-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Itonami Avatar Compositing Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for VRM avatar compositing pipelines where sealed intelligence tournaments, independent governors, and append-only ledgers ensure persona-consistent asset generation across the netwo" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "itonamiAvatarCompositingToRepositoryAnchor",
+    "fromObject": "SohPersona",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "itonamiAvatarCompositingToCanonicalParent",
+    "fromObject": "SohPersona",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 1 as const;
+export const SDK_PACKAGE_NAME = "@itonami/itonami-avatar-compositing-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -21,8 +43,8 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "VrmAsset": "entityId",
   "CosciTournament": "entityId",
   "AssetGovernorRecord": "entityId",
-  "LedgerEntry": "entityId",
-  "MurakumoJob": "entityId"
+  "MurakumoJob": "entityId",
+  "LedgerEntry": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "register-soh-persona": {
@@ -41,12 +63,12 @@ export const ACTION_BINDINGS = {
     "objectType": "AssetGovernorRecord",
     "primaryKey": "entityId"
   },
-  "append-ledger-entry": {
-    "objectType": "LedgerEntry",
-    "primaryKey": "entityId"
-  },
   "submit-murakumo-job": {
     "objectType": "MurakumoJob",
+    "primaryKey": "entityId"
+  },
+  "append-ledger-entry": {
+    "objectType": "LedgerEntry",
     "primaryKey": "entityId"
   }
 } as const;
